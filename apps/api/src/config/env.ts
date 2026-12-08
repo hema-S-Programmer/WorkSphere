@@ -8,7 +8,7 @@ dotenv.config({ path: path.resolve(__dirname, '../../../../.env') });
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   LOG_LEVEL: z.string().default('info'),
-  API_PORT: z.coerce.number().int().positive().default(4000),
+  API_PORT: z.coerce.number().int().positive().default(Number(process.env.PORT) || 4000),
   DATABASE_URL: z
     .string()
     .default('postgresql://worksphere:worksphere@localhost:5432/worksphere?schema=public'),
