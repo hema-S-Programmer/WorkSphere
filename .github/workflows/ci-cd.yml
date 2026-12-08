@@ -1,0 +1,89 @@
+
+name: WorkSphere CI Pipeline
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  api-checks:
+    name: API Typecheck & Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - run: npm ci
+      - run: npm --workspace=apps/api run prisma:generate
+      - run: npm --workspace=apps/api run lint
+      - run: npm --workspace=apps/api test
+
+  analytics-checks:
+    name: Python Analytics Tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/analytics
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install -r requirements.txt
+      - run: pytest -v
+
+  web-checks:
+    name: Web Typecheck, Tests & Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - run: npm ci
+      - run: npm --workspace=apps/web run lint
+      - run: npm --workspace=apps/web test
+      - run: npm --workspace=apps/web run build
+
+  docker-build:
+    name: Docker Compose Verification
+    needs: [api-checks, analytics-checks, web-checks]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose config --quiet
+      - run: docker compose build
+
+  deploy-staging:
+    name: Staging Deployment Placeholder
+    needs: [docker-build]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - run: echo "Staging deployment is not configured yet."
+
+  deploy-production:
+    name: Production Deployment Placeholder
+    needs: [deploy-staging]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - run: echo "Production deployment is not configured yet."

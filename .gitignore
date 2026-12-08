@@ -1,0 +1,52 @@
+# Dependencies
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# Build outputs
+dist/
+build/
+.next/
+out/
+coverage/
+test-results/
+playwright-report/
+
+# Uploads & local artifacts
+uploads/
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local environment files and secrets
+.env.*
+!.env.example
+
+# Local database backups
+*.dump
+*.backup
+*.bak
+
+# Local configuration backups
+docker-compose.yml.before-*
+
+# Temporary source backups
+*.before-*
+*.backup.*
+*.old-*
+
+# TypeScript generated cache
+*.tsbuildinfo
